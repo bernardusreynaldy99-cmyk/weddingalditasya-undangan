@@ -881,15 +881,6 @@ button,input,textarea{font-family:inherit;color:inherit}
 /* Section 8: Wishes & RSVP */
 .wish-summary{margin:14px 0 16px;display:grid;gap:10px}
 .wish-total{font-size:.82rem;font-weight:700;color:var(--navy);letter-spacing:.03em}
-.wish-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat-pill{
-  border-radius:14px;padding:10px 8px;
-  border:1px solid transparent;text-align:center;
-}
-.stat-pill.hadir{background:var(--ok-bg);color:var(--ok);border-color:rgba(27,86,48,.22)}
-.stat-pill.tidak{background:var(--no-bg);color:var(--no);border-color:rgba(136,29,39,.22)}
-.stat-pill b{display:block;font-family:var(--font-serif);font-size:1.55rem;line-height:1;font-variant-numeric:tabular-nums}
-.stat-pill span{display:block;font-size:.72rem;font-weight:600;margin-top:3px}
 
 .rsvp-form{display:grid;gap:12px;text-align:left}
 .fld{display:grid;gap:5px}
@@ -1405,10 +1396,6 @@ textarea.inp{resize:vertical;min-height:86px;line-height:1.5}
 
         <div class="wish-summary">
           <div id="wishCountTxt" class="wish-total">0 Ucapan</div>
-          <div class="wish-stats">
-            <div class="stat-pill hadir"><b id="statHadir">0</b><span>Hadir</span></div>
-            <div class="stat-pill tidak"><b id="statTidak">0</b><span>Tidak Hadir</span></div>
-          </div>
         </div>
 
         <form id="rsvpForm" class="rsvp-form" novalidate>
@@ -2588,14 +2575,7 @@ function relTime(ts){
 }
 function renderWishes(){
   var box=$('#wishList');if(!box)return;
-  var hadirCnt=0,tidakCnt=0;
-  WISHES.forEach(function(w){
-    if(w.rsvp==='Hadir')hadirCnt++;
-    else if(w.rsvp==='Tidak hadir')tidakCnt++;
-  });
   $('#wishCountTxt').textContent=WISHES.length+' Ucapan';
-  $('#statHadir').textContent=hadirCnt;
-  $('#statTidak').textContent=tidakCnt;
   if(!WISHES.length){
     box.innerHTML='<p class="wish-empty">Jadilah tamu pertama yang menulis ucapan dan doa restu.</p>';
     return;
