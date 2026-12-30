@@ -1220,10 +1220,10 @@ textarea.inp{resize:vertical;min-height:86px;line-height:1.5}
   <section id="secAcara" class="sec sec-ivory sec-acara paper-wash">
     <div class="acara-head reveal">
       <h2 class="sec-title-script">Save The Date</h2>
-      <p class="sec-sub">Rangkaian Sakramen Pemberkatan dan Resepsi Pernikahan kami</p>
+      <p id="acaraSub" class="sec-sub">Rangkaian Sakramen Pemberkatan dan Resepsi Pernikahan kami</p>
     </div>
     <div class="ev-stack">
-      <article class="ev-card ev-sacred reveal">
+      <article id="evCardPem" class="ev-card ev-sacred reveal">
         <div class="ev-blk">
           <svg class="ev-icon" width="38" height="38" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M18 3v7M14.5 6.5h7"/>
@@ -1252,7 +1252,7 @@ textarea.inp{resize:vertical;min-height:86px;line-height:1.5}
         </div>
       </article>
 
-      <article class="ev-card ev-navy reveal">
+      <article id="evCardRes" class="ev-card ev-navy reveal">
         <svg class="ev-gunungan-mark" viewBox="0 0 160 220" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M80 12C64 56 30 98 22 150c-5 30 14 54 58 54s63-24 58-54C130 98 96 56 80 12z"/>
           <path d="M80 34v170M80 116l-28 24M80 116l28 24M80 86l-20 18M80 86l20 18M80 146l-34 26M80 146l34 26"/>
@@ -1573,6 +1573,8 @@ var qp=new URLSearchParams(location.search||'');
 var URL_TO=String(qp.get('to')||'').trim().slice(0,120);
 var URL_ID=String(qp.get('id')||'').trim().slice(0,64);
 var URL_PAX=parseInt(qp.get('pax')||'',10);
+var URL_EV=String(qp.get('ev')||'').trim().toLowerCase();
+var SHOW_PEM=(URL_EV!=='res');
 
 var DEFAULT_STORIES=[
   {year:'2021',title:'Awal Bertemu',text:'Pertemuan sederhana yang membuka awal perjalanan panjang penuh tawa dan cerita.'},
@@ -1792,6 +1794,9 @@ function applyConfig(raw){
   $('#cfgResMaps').href=safeHref(CFG.resMaps,DEFAULT_CFG.resMaps);
   if($('#cfgResWaze'))$('#cfgResWaze').href=buildWazeUrl(CFG.resPlace||DEFAULT_CFG.resPlace,CFG.resAddr||'');
 
+  if($('#evCardPem'))$('#evCardPem').hidden=!SHOW_PEM;
+  if($('#acaraSub'))$('#acaraSub').textContent=SHOW_PEM?'Rangkaian Sakramen Pemberkatan dan Resepsi Pernikahan kami':'Rangkaian Resepsi Pernikahan kami';
+
   var hasCof=!!String(CFG.coffeeNote||'').trim();
   var hasDrs=!!String(CFG.dressNote||'').trim();
   $('#cfgCoffeeNote').textContent=CFG.coffeeNote||'';
@@ -1812,11 +1817,15 @@ function applyConfig(raw){
 function updateCalLink(couplePlain){
   var ymd=/^\d{4}-\d{2}-\d{2}$/.test(CFG.weddingDate||'')?CFG.weddingDate:'2028-02-15';
   var dCode=ymd.replace(/-/g,'');
-  var dates=dCode+'T020000Z/'+dCode+'T140000Z';
-  var href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Pernikahan '+couplePlain)+
+  var dates=SHOW_PEM?(dCode+'T020000Z/'+dCode+'T140000Z'):(dCode+'T113000Z/'+dCode+'T143000Z');
+  var title=SHOW_PEM?('Pernikahan '+couplePlain):('Resepsi Pernikahan '+couplePlain);
+  var details=SHOW_PEM
+    ?('Pemberkatan: '+(CFG.pemTime||'')+' di '+(CFG.pemPlace||'')+'\nResepsi: '+(CFG.resTime||'')+' di '+(CFG.resPlace||''))
+    :('Resepsi: '+(CFG.resTime||'')+' di '+(CFG.resPlace||''));
+  var href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+
     '&dates='+dates+
     '&location='+encodeURIComponent((CFG.resPlace||'')+', '+(CFG.resAddr||''))+
-    '&details='+encodeURIComponent('Pemberkatan: '+(CFG.pemTime||'')+' di '+(CFG.pemPlace||'')+'\nResepsi: '+(CFG.resTime||'')+' di '+(CFG.resPlace||''));
+    '&details='+encodeURIComponent(details);
   $('#btnCal').href=href;
 }
 
@@ -2549,7 +2558,8 @@ function showRsvpDone(payload){
     if(payload.rsvp==='Hadir'){
       var token='OJ-CHECKIN:'+(payload.inviteId||payload.name||'TAMU').slice(0,48);
       var metaTxt=payload.come+' Dewasa'+(payload.kids>0?' + '+payload.kids+' Anak':'');
-      LAST_QR_INFO={token:token,couple:(CFG.groomNick||'Aldi')+' & '+(CFG.brideNick||'Tasya'),date:CFG.pemDateText||fmtDottedDate(CFG.weddingDate)||'',name:payload.name,meta:metaTxt};
+      var evDateTxt=SHOW_PEM?(CFG.pemDateText||fmtDottedDate(CFG.weddingDate)||''):(CFG.resDateText||CFG.pemDateText||fmtDottedDate(CFG.weddingDate)||'');
+      LAST_QR_INFO={token:token,couple:(CFG.groomNick||'Aldi')+' & '+(CFG.brideNick||'Tasya'),date:evDateTxt,name:payload.name,meta:metaTxt};
       qs.innerHTML=ojMakeQrSvg(token,'#172033','#FFFDF9');
       if(qn)qn.textContent=payload.name+' ('+payload.come+' Dws'+(payload.kids>0?' + '+payload.kids+' Anak':'')+')';
       if(qc)qc.textContent=token;
